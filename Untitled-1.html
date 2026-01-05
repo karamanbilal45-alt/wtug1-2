@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ürün Yönetim Sistemi</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f4f4f4; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        .stok-dusuk { background-color: #ffcccc; } /* Kırmızı */
+        .stok-normal { background-color: #ccffcc; } /* Yeşil */
+        img { border-radius: 4px; object-fit: cover; }
+        .form-container { margin-top: 30px; padding: 20px; background: #fff; border: 1px solid #ccc; }
+        input { padding: 8px; margin-right: 10px; }
+        button { padding: 8px 15px; cursor: pointer; background: #28a745; color: white; border: none; }
+    </style>
+</head>
+<body>
+
+    <h2>Ürün Listesi</h2>
+    
+    <input type="text" id="aramaInput" placeholder="Ürün adı ile ara..." onkeyup="urunFiltrele()">
+
+    <table id="urunTablosu">
+        <thead>
+            <tr>
+                <th>Görsel</th>
+                <th>Ürün Adı</th>
+                <th>Kategori</th>
+                <th>Stok</th>
+            </tr>
+        </thead>
+        <tbody id="tabloGövde">
+            </tbody>
+    </table>
+
+    <div class="form-container">
+        <h3>Yeni Ürün Ekle</h3>
+        <input type="text" id="yeniAd" placeholder="Ürün Adı">
+        <input type="number" id="yeniStok" placeholder="Stok Miktarı">
+        <input type="text" id="yeniKategori" placeholder="Kategori">
+        <button onclick="yeniUrunEkle()">EKLE</button>
+    </div>
+
+    <script>
+        // 2. ADIM: Veri Yönetimi - Ürün dizisinin oluşturulması
+        let urunler = [
+            { ad: "Kahve", stok: 10, kategori: "İçecek", gorsel_yolu: "kahve.jpg" },
+            { ad: "Tost", stok: 2, kategori: "Yiyecek", gorsel_yolu: "tost.jpg" },
+            { ad: "Çay", stok: 15, kategori: "İçecek", gorsel_yolu: "cay.jpg" },
+            { ad: "Limonata", stok: 3, kategori: "İçecek", gorsel_yolu: "limonata.jpg" },
+            { ad: "Pasta", stok: 5, kategori: "Tatlı", gorsel_yolu: "pasta.jpg" }
+        ];
+
+        // 3. ADIM: Dinamik Listeleme Fonksiyonu
+        // Bu fonksiyon ürünler dizisini döner ve HTML tablosunu günceller
+        function tabloyuCiz(veriler) {
+            const tablo = document.getElementById("tabloGövde");
+            tablo.innerHTML = ""; // Tabloyu temizle
+
+            veriler.forEach(urun => {
+                const satir = document.createElement("tr");
+                
+                // Akıllı renklendirme mantığı
+                satir.className = urun.stok <= 3 ? "stok-dusuk" : "stok-normal";
+
+                satir.innerHTML = `
+                    <td><img src="${urun.gorsel_yolu}" width="50" height="50" alt="${urun.ad}"></td>
+                    <td>${urun.ad}</td>
+                    <td>${urun.kategori}</td>
+                    <td>${urun.stok}</td>
+                `;
+                tablo.appendChild(satir);
+            });
+        }
+
+        // Anlık arama fonksiyonu: Kullanıcı yazdıkça tabloyu filtreler
+        function urunFiltrele() {
+            const aramaMetni = document.getElementById("aramaInput").value.toLowerCase();
+            const filtrelenmisUrunler = urunler.filter(urun => 
+                urun.ad.toLowerCase().includes(aramaMetni)
+            );
+            tabloyuCiz(filtrelenmisUrunler);
+        }
+
+        // 4. ADIM: Yeni veri girişi fonksiyonu
+        // Kullanıcıdan alınan bilgileri diziye ekler ve tabloyu yeniden render eder
+        function yeniUrunEkle() {
+            const ad = document.getElementById("yeniAd").value;
+            const stok = parseInt(document.getElementById("yeniStok").value);
+            const kategori = document.getElementById("yeniKategori").value;
+            const varsayilanGorsel = "https://via.placeholder.com/50"; // Görsel girilmezse placeholder
+
+            if(ad && !isNaN(stok)) {
+                const yeniUrun = {
+                    ad: ad,
+                    stok: stok,
+                    kategori: kategori || "Genel",
+                    gorsel_yolu: varsayilanGorsel
+                };
+
+                urunler.push(yeniUrun); // Diziyi güncelle
+                tabloyuCiz(urunler); // Tabloyu güncelle
+                
+                // Formu temizle
+                document.getElementById("yeniAd").value = "";
+                document.getElementById("yeniStok").value = "";
+                document.getElementById("yeniKategori").value = "";
+            } else {
+                alert("Lütfen geçerli ürün adı ve stok giriniz!");
+            }
+        }
+
+        // Sayfa ilk açıldığında tabloyu doldur
+        tabloyuCiz(urunler);
+
+    </script>
+</body>
+</html>
